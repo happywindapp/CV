@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Phan Ngọc Minh Tân — Unity Developer. Experience, game projects, skills and education.">
+<title>Phan Ngọc Minh Tân | Unity Developer</title>
+<style>
+{{FONT_CSS}}
+:root{--bg:#eef3f8;--surface:#fff;--text:#152434;--muted:#4c6175;--line:#ccd9e6;--accent:#175891;--accent-soft:#e8f2fb;--hero-bg:#102338;--hero-text:#eff7ff;--hero-muted:#bed2e6;--hero-accent:#92c9ff;--radius:10px}
+@media(prefers-color-scheme:dark){:root{--bg:#101a25;--surface:#182636;--text:#edf5fc;--muted:#b5c8dc;--line:#34495e;--accent:#92c9ff;--accent-soft:#203b55}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 1rem/1.65 "Be Vietnam Pro",system-ui,sans-serif}
+h1,h2,h3,h4,p{margin:0} h1,h2,h3,h4,strong{font-weight:600}
+a{color:var(--accent);text-underline-offset:.2em}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.wrap{width:min(100% - 2rem,66rem);margin-inline:auto}
+nav,header,footer{background:var(--hero-bg);color:var(--hero-text)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:3.75rem;flex-wrap:wrap;padding-block:.35rem}
+nav a,footer a{color:inherit}
+.nav-links,.tools,.contacts,.chips{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.nav-links a,button{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .55rem}
+button{font:inherit;color:inherit;border:1px solid #55728e;border-radius:8px;background:transparent;cursor:pointer}
+button[aria-pressed="true"]{background:var(--hero-accent);color:var(--hero-bg)}
+.hero{background:radial-gradient(ellipse at 85% 50%,#214c72,transparent 62%),var(--hero-bg)}
+.hero .wrap{padding-block:clamp(2rem,7vw,5rem);display:grid;grid-template-columns:1fr auto;align-items:center;gap:2rem}
+.hero img{width:clamp(7rem,17vw,12rem);height:auto;aspect-ratio:1;border-radius:50%;border:4px solid var(--hero-accent);object-fit:cover}
+h1{font-size:clamp(1.9rem,6vw,3.5rem);line-height:1.12;letter-spacing:-.04em}
+.role{color:var(--hero-accent);font-size:1.2rem;margin:.6rem 0}
+.hero p + p{max-width:56ch;color:var(--hero-muted)}
+.contacts{margin-top:1.25rem}
+.contacts a,.contacts span{border:1px solid #55728e;border-radius:8px;padding:.55rem .75rem;color:var(--hero-text);overflow-wrap:anywhere}
+main{padding-block:2.5rem 3.5rem}
+section+section{margin-top:2.5rem}
+h2{font-size:1.55rem;margin-bottom:1rem}
+h2 span{color:var(--accent);font-size:.82em;margin-right:.65rem}
+h3{font-size:1.13rem;line-height:1.4}
+h4{font-size:1rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem;min-width:0}
+.timeline{border-left:2px solid var(--line);padding-left:1rem;display:grid;gap:1rem}
+.timeline .card{position:relative}
+.timeline .card::before{content:"";position:absolute;top:1.45rem;left:-1.4rem;width:.6rem;aspect-ratio:1;background:var(--accent);border-radius:50%}
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:.35rem 1rem;flex-wrap:wrap;margin-bottom:.5rem;color:var(--muted);font-size:.91rem}
+.meta strong{color:var(--accent)}
+ul{margin:.5rem 0 0;padding-left:1.2rem}
+li+li{margin-top:.35rem}
+.chips{list-style:none;padding:0}
+.chips li{margin:0;background:var(--accent-soft);color:var(--accent);padding:.25rem .65rem;border-radius:100vw}
+.project-link{display:inline-block;margin-top:.55rem}
+footer .wrap{padding-block:1.25rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+@media screen and (max-width:47.99rem){.grid{grid-template-columns:1fr}.hero .wrap{grid-template-columns:1fr;gap:1rem}.hero img{grid-row:1}.nav-links{gap:0}}
+@media screen and (max-width:26rem){.print{display:none}}
+@page{size:A4;margin:13mm}
+@media print{nav,footer{display:none}.wrap{width:100%}body,.hero,.card{background:#fff;color:#152434}body{font-size:10pt}.hero .wrap,main{padding-block:0 1rem}.hero .role,.hero p + p,.contacts a,.contacts span,a,h2 span,.meta,.meta strong,.chips li{color:#21466a}.hero img{width:25mm;border:0}.contacts a,.contacts span{padding:.15rem .35rem;border-color:#ccd9e6}.card{break-inside:avoid;padding:.7rem}.grid,.timeline{display:block}.card+.card{margin-top:.45rem}.timeline{padding-left:.7rem}.timeline .card::before{display:none}h2{break-after:avoid;margin-bottom:.4rem}section+section{margin-top:.9rem}}
+</style>
+</head>
+<body>
+{{ICON_SPRITE}}
+<nav aria-label="CV">
+  <div class="wrap">
+    <div class="nav-links">
+      <a href="#experience" data-vi="Kinh nghiệm">Experience</a><a href="#projects" data-vi="Dự án">Projects</a><a href="#skills" data-vi="Kỹ năng">Skills</a><a href="#education" data-vi="Học vấn">Education</a>
+    </div>
+    <div class="tools">
+      <button type="button" lang="en" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" lang="vi" data-lang="vi" aria-pressed="false">VI</button>
+      <button type="button" class="print" data-vi="Lưu PDF">Save PDF</button>
+    </div>
+  </div>
+</nav>
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1>Phan Ngọc Minh Tân</h1>
+      <p class="role">Unity Developer</p>
+      <p data-vi="Phát triển game 2D và 3D với Unity và C#, tập trung vào hệ thống gameplay, UI và tối ưu hiệu năng trên Android.">Unity and C# developer focused on 2D and 3D gameplay systems, UI, and Android performance.</p>
+      <div class="contacts">
+        <a href="mailto:phanngocminhtann@gmail.com">phanngocminhtann@gmail.com</a>
+        <a href="https://github.com/phantan304111">GitHub</a>
+        <span>0932 11****</span>
+      </div>
+    </div>
+    <img src="{{PHOTO}}" alt="Phan Ngọc Minh Tân" width="300" height="300">
+  </div>
+</header>
+<main class="wrap">
+  <section id="about">
+    <h2><span aria-hidden="true">01</span><b data-vi="Mục tiêu nghề nghiệp">Career Goals</b></h2>
+    <p data-vi="Tìm môi trường làm game để tích lũy kinh nghiệm thực tế, nâng cao kỹ năng và phát triển nghề nghiệp.">Looking for a game development environment where I can gain professional experience, refine my skills, and grow as a developer.</p>
+  </section>
+  <section id="experience">
+    <h2><span aria-hidden="true">02</span><b data-vi="Kinh nghiệm">Experience</b></h2>
+    <div class="timeline">
+      <article class="card"><h3>JC Media</h3><p class="meta"><strong>Freelance Game Developer</strong></p>
+        <ul><li data-vi="Thay thế asset đồ họa, thiết kế lại giao diện và chỉnh sửa hiệu ứng, nhạc, animation cho game mobile.">Reskinned mobile games by replacing graphic assets, redesigning UI layouts, and polishing effects, music, and animations.</li>
+        <li data-vi="Phát triển Battle Pass, cửa hàng, pop-up và animation phần thưởng. Tích hợp Google AdMob.">Built Battle Pass, shop, pop-up, and reward animation features. Integrated Google AdMob.</li>
+        <li data-vi="Thiết lập và phát hành game trên Google Play và App Store.">Configured and published games on Google Play and the App Store.</li></ul>
+      </article>
+      <article class="card"><h3>Happy Wind</h3><p class="meta"><strong>Fresher Game Developer</strong><span>01/2021 – 10/2025</span></p>
+        <ul><li data-vi="Phát triển hệ thống gameplay Unity dựa trên vòng đời MonoBehaviour và kiến trúc component.">Developed core Unity gameplay systems using the MonoBehaviour lifecycle and component-based architecture.</li>
+        <li data-vi="Xây dựng luồng UI bằng Unity Canvas cho nhiều độ phân giải.">Implemented UI flows with Unity Canvas across screen resolutions.</li>
+        <li data-vi="Tích hợp physics, Animator state machine và Timeline cho gameplay 2D/3D và các đoạn cinematic.">Built 2D and 3D mechanics with physics, Animator state machines, and Timeline for cinematic sequences.</li>
+        <li data-vi="Tối ưu bộ nhớ và giảm draw call để giữ FPS ổn định trên nhiều phân khúc thiết bị Android.">Managed memory and reduced draw calls to keep frame rates stable across Android device tiers.</li></ul>
+      </article>
+      <article class="card"><h3>Gameloft Vietnam</h3><p class="meta"><strong>Game Developer Intern</strong><span>03/2018 – 02/2019</span></p>
+        <p data-vi="Tham gia thiết kế và lập trình game theo nhóm, phối hợp phát triển dự án qua GitHub.">Contributed to game design and programming in a team project, collaborating through GitHub.</p>
+      </article>
+    </div>
+  </section>
+  <section id="projects">
+    <h2><span aria-hidden="true">03</span><b data-vi="Dự án game">Game Projects</b></h2>
+    <div class="grid">
+      <article class="card"><h3>Match 3 Kingdom</h3><p class="meta">JC Media · 09/2026</p><p data-vi="Thiết kế lại mô hình vật phẩm và UI/UX, bổ sung vật phẩm, điều chỉnh gameplay, cửa hàng và phần thưởng. Kiểm thử tính năng và sửa lỗi.">Redesigned item models and UI/UX, added items, and revised gameplay, shops, and rewards. Tested features and fixed bugs.</p></article>
+      <article class="card"><h3>Tidy Match 3D</h3><p class="meta">JC Media · 06/2026</p><p data-vi="Thiết kế lại vật phẩm, giao diện, animation, màn chơi và cơ chế match-3. Xây dựng Battle Pass, cửa hàng, phần thưởng và màn mới. Tối ưu, kiểm thử và xử lý lỗi khi phát hành trên Google Play và App Store.">Redesigned items, UI, animations, levels, and match-3 mechanics. Built Battle Pass, shops, rewards, and new levels. Optimized and tested the game and resolved publishing issues on Google Play and the App Store.</p></article>
+      <article class="card"><h3>One thousand days on the sea</h3><p class="meta">Happy Wind · 07/2025</p><p data-vi="RPG chiến thuật chủ đề cướp biển với túi đồ, giao thương, nâng cấp, lưu game, minimap, cốt truyện và 4 màn tự thiết kế có nhiều loại tàu chiến.">Strategic pirate RPG with item inventory, trading, upgrades, saves, a minimap, a storyline, and four self-designed levels with multiple warship types.</p></article>
+      <article class="card"><h3>Fantasy Fight</h3><p class="meta">Happy Wind · 06/2025</p><p data-vi="RPG fantasy gần hoàn thiện với hệ thống vật phẩm, chế tạo, túi đồ, minimap, NPC và nhiều loại kẻ địch.">Near-complete fantasy RPG with an item system, crafting, inventory, a minimap, NPCs, and varied enemies.</p></article>
+      <article class="card"><h3 data-vi="Demo Unity">Unity Demos</h3><p class="meta">Happy Wind</p><p data-vi="Demo học tập gồm Flappy Bird, ZigZag, Fruit Ninja, Space Shooter 2D/3D, tower defense và tile platformer.">Practice demos include Flappy Bird, ZigZag, Fruit Ninja, 2D and 3D space shooters, tower defense, and a tile platformer.</p><a class="project-link" href="https://drive.google.com/drive/folders/1IIOhlBXkEXLRFvTFJkrDeDToCrxEyS0j?usp=sharing" data-vi="Thư mục demo">Demo folder</a></article>
+      <article class="card"><h3>GiveItUp!</h3><p class="meta">Gameloft Vietnam · 02/2019</p><p data-vi="Game nhịp điệu phát triển theo nhóm bằng C++ và SFML.">Team rhythm game built with C++ and SFML.</p><a class="project-link" href="https://github.com/phantan304111/Give_It_Up" data-vi="Mã nguồn trên GitHub">Source on GitHub</a></article>
+    </div>
+  </section>
+  <section id="skills">
+    <h2><span aria-hidden="true">04</span><b data-vi="Kỹ năng">Skills</b></h2>
+    <div class="grid">
+      <article class="card"><h3 data-vi="Phát triển game">Game Development</h3><ul class="chips"><li>Unity 2D/3D</li><li>Unity Canvas</li><li>Physics</li><li>Animator</li><li>Timeline</li><li>Android Optimization</li><li>Google AdMob</li><li>GitHub</li></ul></article>
+      <article class="card"><h3 data-vi="Lập trình">Programming</h3><ul class="chips"><li>C#</li><li>WPF</li><li>Delegates</li><li>Generics</li><li>LINQ</li><li>Threading</li><li>OOP</li><li>MySQL</li></ul>
+        <p data-vi="HackerRank · 5 sao ở Problem Solving và SQL.">HackerRank · 5 stars in Problem Solving and SQL.</p></article>
+    </div>
+  </section>
+  <section id="education">
+    <h2><span aria-hidden="true">05</span><b data-vi="Học vấn và chứng chỉ">Education &amp; Certificates</b></h2>
+    <div class="grid">
+      <article class="card"><h3>FUNiX</h3><p class="meta"><strong>Unity Game Programming</strong><span>08/2024 – 07/2025</span></p><ul><li>C# Programming Techniques · GPA 8.4</li><li>Databases, Data Structures and Algorithms · GPA 8.9</li><li>Unity 2D Programming · GPA 9.9</li><li>Unity 3D Programming · GPA 9.9</li></ul></article>
+      <article class="card"><h3>FUNiX</h3><p class="meta"><strong>Front-End Programming</strong><span>09/2022 – 07/2024</span></p><ul><li>JavaScript Programming Techniques · GPA 7.9</li><li>Database Systems · GPA 7.6</li><li>Front-End Web Programming with React · GPA 8.1</li></ul></article>
+      <article class="card"><h3 data-vi="Trường Đại học Công nghệ Sài Gòn">Saigon Technology University</h3><p class="meta"><strong data-vi="Bằng Kỹ sư Công nghệ Thông tin">Information Technology Engineering Degree</strong><span>10/2014 – 09/2020</span></p><p>GPA 6.5</p></article>
+      <article class="card"><h3 data-vi="Chứng chỉ">Certificates</h3><ul><li>Game Programming · FUNiX · 2025</li><li>Complete C# Unity Developer 3D · Udemy · 2025</li><li>Complete C# Unity Developer 2D · Udemy · 2024</li><li>Data Structures and Algorithms · FUNiX · 2024</li><li>Programming Techniques with C# · FUNiX · 2024</li></ul></article>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span>Phan Ngọc Minh Tân · Unity Developer</span><a href="#top" data-vi="Về đầu trang">Back to top</a></div></footer>
+<script>
+  const translations = [...document.querySelectorAll('[data-vi]')].map(node => [node, node.textContent]);
+  const buttons = [...document.querySelectorAll('[data-lang]')];
+  function setLanguage(language) {
+    document.documentElement.lang = language;
+    for (const [node, english] of translations) node.textContent = language === 'vi' ? node.dataset.vi : english;
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.lang === language));
+  }
+  let savedLanguage;
+  try { savedLanguage = localStorage.getItem('cv-lang'); } catch {}
+  const requestedLanguage = new URLSearchParams(location.search).get('lang');
+  setLanguage((requestedLanguage || savedLanguage) === 'vi' ? 'vi' : 'en');
+  for (const button of buttons) button.addEventListener('click', () => {
+    setLanguage(button.dataset.lang);
+    try { localStorage.setItem('cv-lang', button.dataset.lang); } catch {}
+  });
+  document.querySelector('.print').addEventListener('click', () => window.print());
+</script>
+</body>
+</html>
