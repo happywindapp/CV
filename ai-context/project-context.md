@@ -33,7 +33,7 @@ Build các CV cá nhân dạng trang HTML tĩnh tự chứa, song ngữ EN/VI, p
 - Chỉ sửa `cv-template.html`, không sửa tay `cv_*.html` (build ghi đè).
 - Trước khi build: kiểm `git log` + so nội dung với HEAD để không đè chỉnh sửa của user.
 - Không bịa nội dung CV; che thông tin cá nhân (SĐT, ngày sinh, địa chỉ).
-- Scaffold AI nằm chung repo với sản phẩm; junction `*/skills` gitignored, clone mới chạy `pwsh -File scripts/link-shared-skills.ps1`.
+- Scaffold AI nằm chung repo với sản phẩm; skills `.agents/skills/` + bản sinh `.claude/skills/` được commit (sửa skill xong chạy `pwsh -File scripts/sync-claude-skills.ps1`).
 - Git commit/push do user tự chạy.
 
 ## Đang vướng

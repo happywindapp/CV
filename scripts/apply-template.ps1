@@ -1,31 +1,66 @@
 #!/usr/bin/env pwsh
-# apply-template.ps1 — fill the AI-Native Workspace template from template.config.json (run once per project).
+# apply-template.ps1 - fill the AI-Native Workspace template from template.config.json (run once per project).
 [CmdletBinding()]
 param(
-  [string]$Config = "$PSScriptRoot/../template.config.json",
-  [string]$Root   = "$PSScriptRoot/..",
-  [switch]$DryRun
+  [string]$Config,
+  [string]$Root,
+  [switch]$DryRun,
+  [switch]$SyncRulesOnly
 )
 $ErrorActionPreference = 'Stop'
-$Root = (Resolve-Path $Root).Path
-$cfg  = [System.IO.File]::ReadAllText((Resolve-Path $Config).Path) | ConvertFrom-Json   # UTF-8 read (Get-Content -Raw is ANSI in PS 5.1)
+if (-not $Root) { $Root = Join-Path $PSScriptRoot '..' }
+$Root = (Resolve-Path -LiteralPath $Root).ProviderPath
+. (Join-Path $PSScriptRoot 'workspace-files.ps1')
+
+if ($SyncRulesOnly) {
+  $utf8 = New-Object System.Text.UTF8Encoding($false)
+  $rules = Get-PortableServiceRules ([IO.File]::ReadAllText((Get-WorkspacePath $Root 'AGENTS.md')))
+  $copilotPath = Get-WorkspacePath $Root '.github/copilot-instructions.md'
+  if (-not (Test-Path -LiteralPath $copilotPath -PathType Leaf)) { throw 'Missing .github/copilot-instructions.md' }
+  $block = [pscustomobject]@{
+    Path = $copilotPath; Begin = '<!-- BEGIN gen:service-rules -->'; End = '<!-- END gen:service-rules -->'
+    Pattern = '(?s)<!-- BEGIN gen:service-rules -->.*?<!-- END gen:service-rules -->'
+  }
+  $orig = [System.IO.File]::ReadAllText($block.Path)
+  if ([regex]::Matches($orig, [regex]::Escape($block.Begin)).Count -ne 1 -or
+      [regex]::Matches($orig, [regex]::Escape($block.End)).Count -ne 1 -or
+      $orig -cnotmatch $block.Pattern) {
+    throw 'Missing or malformed gen:service-rules markers in .github/copilot-instructions.md'
+  }
+  $newline = if ($orig.Contains("`r`n")) { "`r`n" } else { "`n" }
+  $replacement = @($block.Begin, ($rules -replace '\r?\n', $newline), $block.End) -join $newline
+  $text = [regex]::Replace($orig, $block.Pattern, { param($match) $replacement })
+  if ($text -cne $orig) {
+    if (-not $DryRun) { [System.IO.File]::WriteAllText($block.Path, $text, $utf8) }
+    Write-Host "apply-template (-SyncRulesOnly): 1 file(s) $(if ($DryRun) { '(dry-run, not written)' } else { 'updated' })" -ForegroundColor Cyan
+    Write-Host "  $($block.Path.Substring($Root.Length+1))"
+  } else {
+    Write-Host 'apply-template (-SyncRulesOnly): already in sync.' -ForegroundColor Cyan
+  }
+  return
+}
+
+if (-not $Config) { $Config = Join-Path $Root 'template.config.json' }
+$cfg = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $Config).ProviderPath) | ConvertFrom-Json
 
 function Resolve-Val($v, $services) {
   if ($v -is [string] -and $v.StartsWith('@svc:')) {
     $p = $v.Substring(5).Split(':')                       # key:field
     $svc = $services | Where-Object { $_.key -eq $p[0] } | Select-Object -First 1
-    if ($null -eq $svc) { return "{{?$($p[0])?}}" }
+    if ($p.Count -ne 2 -or $null -eq $svc -or -not $svc.PSObject.Properties[$p[1]]) {
+      throw "Invalid service mapping: $v"
+    }
     return [string]$svc.($p[1])
   }
   return [string]$v
 }
 
-# ── scalar replacement map ──
+# -- scalar replacement map --
 $map = [ordered]@{}
 foreach ($p in $cfg.scalars.PSObject.Properties)  { $map["{{$($p.Name)}}"] = [string]$p.Value }
 foreach ($p in $cfg.tokenMap.PSObject.Properties) { $map["{{$($p.Name)}}"] = Resolve-Val $p.Value $cfg.services }
 
-# ── generated blocks ──
+# -- generated blocks --
 $TIERS = 'frontend','bff','gateway','domain','integration','infra'
 function Sort-ByTier($services) {
   # stable: tier order from $TIERS, manifest order within a tier (Sort-Object is NOT stable)
@@ -39,14 +74,15 @@ function New-RegistryBlock($services) {
   [void]$sb.AppendLine('| Key | Service | Tier | Stack | Repo | Base URL env |')
   [void]$sb.AppendLine('|-----|---------|------|-------|------|--------------|')
   foreach ($s in (Sort-ByTier $services)) {
-    [void]$sb.AppendLine("| ``$($s.key)`` | $($s.name) | $($s.tier) | $($s.stack) | ``$($s.repo)`` | ``$($s.baseUrlEnv)`` |")
+    $envCell = if ($s.baseUrlEnv) { "``$($s.baseUrlEnv)``" } else { '-' }
+    [void]$sb.AppendLine("| ``$($s.key)`` | $($s.name) | $($s.tier) | $($s.stack) | ``$($s.repo)`` | $envCell |")
   }
   $sb.ToString().TrimEnd()
 }
 function New-EnvBlock($cfg) {
   $sb = [System.Text.StringBuilder]::new()
   foreach ($t in $TIERS) {
-    $svc = @($cfg.services | Where-Object { [string]$_.tier -eq $t })
+    $svc = @($cfg.services | Where-Object { [string]$_.tier -eq $t -and $_.baseUrlEnv })
     if ($svc.Count -eq 0) { continue }
     [void]$sb.AppendLine("**$t**"); [void]$sb.AppendLine('')
     [void]$sb.AppendLine('| Service | Env var | Value |')
@@ -65,33 +101,49 @@ function New-EnvBlock($cfg) {
   foreach ($m in $cfg.messaging) { [void]$sb.AppendLine("| $($m.type) | ``$($m.env)`` |") }
   $sb.ToString().TrimEnd()
 }
-$blocks = @{ 'services-registry' = (New-RegistryBlock $cfg.services); 'env' = (New-EnvBlock $cfg) }
-
-# ── process *.md files ──
-$skip = @((Join-Path $Root 'README.md'))   # README documents the tokens — never substitute it
-# skip vendored / submodule dirs (top-level dirs that are their own git repo)
-$nestedRepos = @(Get-ChildItem -Path $Root -Directory -ErrorAction SilentlyContinue |
-  Where-Object { Test-Path (Join-Path $_.FullName '.git') } | ForEach-Object { $_.FullName })
-function Test-InNestedRepo($path, $repos) {
-  foreach ($r in $repos) { if ($r -and $path.StartsWith($r, [StringComparison]::OrdinalIgnoreCase)) { return $true } }
-  $false
+# ASCII-only output: this file has no BOM, PS 5.1 would garble non-ASCII string literals
+function New-PluginHintsBlock($cfg) {
+  $stacks = (@($cfg.services | ForEach-Object { [string]$_.stack }) + @($cfg.datastores | ForEach-Object { [string]$_.type })) -join ' '
+  $tiers  = @($cfg.services | ForEach-Object { [string]$_.tier })
+  $lsp = @()
+  if ($stacks -match '\bGo\b|Golang')                                        { $lsp += '`gopls-lsp`' }
+  if ($stacks -match 'TypeScript|JavaScript|React|Next|Node|NestJS|Express|Vue|Angular') { $lsp += '`typescript-lsp`' }
+  if ($stacks -match '\.NET|C#|dotnet|ASP\.NET')                              { $lsp += '`csharp-lsp`' }
+  if ($stacks -match 'Python|Django|FastAPI|Flask')                           { $lsp += '`pyright-lsp`' }
+  $lines = @()
+  if ($lsp.Count) { $lines += "LSP auto-diagnostics: $($lsp -join ', ')." }
+  if ($stacks -match '\.NET|C#|SQL ?Server|MSSQL|Azure') { $lines += '.NET / SQL Server / Azure docs -> `microsoft-docs:microsoft-docs`.' }
+  if (@($tiers | Where-Object { $_ -in 'bff','gateway','domain','integration' }).Count) { $lines += 'Backend diff review -> add agent `pr-review-toolkit:silent-failure-hunter`.' }
+  if ($tiers -contains 'integration' -or $tiers -contains 'gateway') { $lines += 'Integration / auth / credential flows -> `claude-security:claude-security`.' }
+  if ($tiers -contains 'frontend') { $lines += 'New UI -> `anthropic-skills:frontend-design`; UI review -> `design:accessibility-review`, `design:ux-copy`.' }
+  if (-not $lines.Count) { $lines += 'Nothing inferred from services[].stack - add project-specific plugins by hand below this block.' }
+  ($lines | ForEach-Object { "- $_" }) -join "`n"
 }
-$files = Get-ChildItem -Path $Root -Recurse -File -Filter *.md |
-         Where-Object {
-           $_.FullName -notmatch '[\\/](node_modules|\.git)[\\/]' -and
-           $skip -notcontains $_.FullName -and
-           -not (Test-InNestedRepo $_.FullName $nestedRepos)
-         }
+# -- process *.md files --
+$agentsSource = [IO.File]::ReadAllText((Get-WorkspacePath $Root 'AGENTS.md'))
+foreach ($k in $map.Keys) { $agentsSource = $agentsSource.Replace($k, $map[$k]) }
+$blocks = @{
+  'services-registry' = (New-RegistryBlock $cfg.services)
+  'env'               = (New-EnvBlock $cfg)
+  'plugin-hints'      = (New-PluginHintsBlock $cfg)
+  'service-rules'     = (Get-PortableServiceRules $agentsSource)
+}
+$files = @(Get-ScaffoldFiles $Root)
+$stampPath = Get-WorkspacePath $Root '.template-version'
+$generatedFiles = @{}
+foreach ($block in (Get-GeneratedScaffoldBlocks $Root)) { $generatedFiles[$block.Path] = $block }
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $changed = @()
 foreach ($f in $files) {
   $orig = [System.IO.File]::ReadAllText($f.FullName)
   $text = $orig
   foreach ($k in $map.Keys) { $text = $text.Replace($k, $map[$k]) }
-  foreach ($name in $blocks.Keys) {
-    $pattern = "(?s)<!-- BEGIN gen:$name -->.*?<!-- END gen:$name -->"
-    $repl = "<!-- BEGIN gen:$name -->`n" + $blocks[$name] + "`n<!-- END gen:$name -->"
-    $text = [regex]::Replace($text, $pattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $repl })
+  $block = $generatedFiles[$f.FullName]
+  if ($block) {
+    $newline = if ($orig.Contains("`r`n")) { "`r`n" } else { "`n" }
+    $body = $blocks[$block.Name] -replace '\r?\n', $newline
+    $replacement = @($block.Begin, $body, $block.End) -join $newline
+    $text = [regex]::Replace($text, $block.Pattern, { param($match) $replacement })
   }
   if ($text -ne $orig) {
     $changed += $f.FullName
@@ -103,13 +155,12 @@ Write-Host "apply-template: $($changed.Count) file(s) " -NoNewline -ForegroundCo
 Write-Host $(if ($DryRun) { '(dry-run, not written)' } else { 'updated' }) -ForegroundColor Cyan
 $changed | ForEach-Object { Write-Host "  $($_.Substring($Root.Length+1))" }
 
-# ── stamp template version (survives deleting template.config.json/this script later) ──
+# -- stamp template version (survives deleting template.config.json/this script later) --
 if (-not $DryRun) {
   $ver = if ($cfg.PSObject.Properties.Name -contains 'templateVersion') { [string]$cfg.templateVersion } else { 'unknown' }
-  $stampPath = Join-Path $Root '.template-version'
   $stamp = "templateVersion=$ver`nappliedAt=$(Get-Date -Format 'yyyy-MM-dd')`n"
   [System.IO.File]::WriteAllText($stampPath, $stamp, $utf8)
   Write-Host "Stamped .template-version (templateVersion=$ver)" -ForegroundColor DarkGray
 }
 
-Write-Host "`nNext: run scripts/validate-template.ps1, then delete template.config.json + this script if no longer needed." -ForegroundColor DarkGray
+Write-Host "`nNext: run scripts/validate-template.ps1." -ForegroundColor DarkGray

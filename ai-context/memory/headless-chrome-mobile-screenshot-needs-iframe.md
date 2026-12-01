@@ -1,3 +1,9 @@
+---
+applies-to: all
+date: 2026-11-03
+service: workspace
+tags: [headless, chrome, mobile, screenshot, verify]
+---
 # Chụp mobile bằng Chrome headless: dùng wrapper iframe
 
 **Triệu chứng:** `chrome --headless=new --window-size=375,900 --screenshot=...` cho ảnh trang như bị tràn ngang (chữ hero bị cắt mép phải) dù CSS responsive đúng.

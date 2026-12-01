@@ -1,13 +1,13 @@
 # CV
 
-Mục đích sản phẩm: chưa chốt (xem CV-1 trong `ai-context/working/issues-open.md`).
+CV cá nhân dạng trang HTML tĩnh tự chứa, song ngữ EN/VI, public qua GitHub Pages. Quy trình: `docs/business/cv-build-workflow.md`.
 
-Repo đang chứa scaffold AI (template AI-native v1.0.0). AI agent đọc `ai-context/project-context.md` trước, tài liệu ở `docs/INDEX.md`.
+Repo chứa scaffold AI (template AI-native v1.3.2). AI agent đọc `AGENTS.md` và `ai-context/project-context.md` trước, tài liệu ở `docs/INDEX.md`.
 
 ## Sau khi clone
 
-```powershell
-pwsh -File scripts/link-shared-skills.ps1
-```
+Không cần bước phụ: skills dùng chung `.agents/skills/` và bản sinh `.claude/skills/` đã được commit. Sửa skill xong chạy:
 
-Tạo junction `skills` cho các AI tool (gitignored, không commit).
+```powershell
+pwsh -File scripts/sync-claude-skills.ps1
+```

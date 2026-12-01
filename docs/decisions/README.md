@@ -7,16 +7,14 @@ Architecture Decision Records — quyết định kiến trúc đã chốt. AI �
 - Mỗi quyết định = 1 file `NNNN-tieu-de-kebab.md` (số tăng dần).
 - Cấu trúc: **Context → Decision → Consequences** (+ Status: proposed/accepted/superseded).
 
-## Quyết định đã chốt (rút từ `~/.claude/CLAUDE.md` + `rules/*` — chưa tách file riêng)
+## Quyết định dự án
 
-| # | Quyết định | Lý do (Context) | Hệ quả |
-|---|-----------|-----------------|--------|
-| 1 | **Workspace root = git repo `happywindapp/CV`** | `C:\CV` là repo duy nhất, không có service tách riêng | Scaffold AI (`ai-context/`, `docs/`, `.agent/`, `CLAUDE.md`...) commit chung repo sản phẩm; junction `*/skills` gitignored |
-| 2 | **Skill mới tạo ở global `~/.claude/skills/`, không project-level** | Global tự auto-discover ở mọi project; `description` chống mis-activate | Không dùng `<project>/.claude/skills/` kể cả skill domain-specific |
-| 3 | **Memory file-based tại `~/.claude/projects/<workspace>/memory/`** | 1 fact/file + `MEMORY.md` index nạp mỗi session; bền vững xuyên session | Tự lưu khi có info durable, không hỏi trước; loại `user/feedback/project/reference` |
-| 4 | **DB READ-ONLY tuyệt đối cho agent** | Tránh mọi rủi ro mất/hỏng data; user là người duy nhất chạy lệnh ghi | Lệnh ghi/xóa → viết SQL cho user tự chạy, kể cả khi user ra lệnh trực tiếp |
-| 5 | **Agent không tự `git commit`/`push`** | User giữ quyền kiểm soát cuối + gắn ticket ID riêng | Chuẩn bị xong → đưa lệnh/message; approval không bền qua turn |
-| 6 | **Cài dev tool dưới `C:\_devtools\<tool>\`, per-user** | User không có admin; gom tooling 1 chỗ, portable, isolate khỏi Program Files | `InstallAllUsers=0`, `PrependPath=0`, tự quản PATH User scope |
-| 7 | **Comment tối thiểu (mặc định không, khi cần 1 dòng WHY)** | Comment dài bloat file + rot nhanh hơn code | Không doc-paragraph, không restate WHAT; chỉ giải thích WHY non-obvious |
+- **Workspace root = git repo `happywindapp/CV`** — `C:\CV` là repo duy nhất, không có service tách riêng ⇒ scaffold AI (`AGENTS.md`, `ai-context/`, `docs/`, `.agents/skills/`, `.claude/skills/`) commit chung repo sản phẩm.
 
-> Các mục trên có thể tách thành file `NNNN-*.md` đầy đủ khi cần thảo luận lại. Hiện chỉ index để AI nắm WHY nhanh.
+### Cấu trúc AI workspace (từ template AI-Native)
+
+- [0001. Hub là knowledge hub điều phối AI, không phải runtime](0001-hub-is-knowledge-hub-not-runtime.md)
+- [0002. `AGENTS.md` là nguồn rule duy nhất](0002-agents-md-single-rule-source.md)
+- [0003. Skills dùng chung ở `.agents/skills/`](0003-shared-skills-in-agents-skills.md)
+- [0004. Memory dùng chung trong `ai-context/memory/`, trạng thái task ở tracker](0004-shared-memory-in-repo.md)
+- [0005. Guardrail quan trọng được chặn bằng cấu hình](0005-hard-guardrails-over-text-rules.md)

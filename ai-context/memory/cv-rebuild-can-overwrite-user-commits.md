@@ -1,3 +1,9 @@
+---
+applies-to: all
+date: 2026-11-03
+service: workspace
+tags: [cv-build, git, template, overwrite]
+---
 # Build lại CV có thể đè chỉnh sửa user vừa commit
 
 **Triệu chứng:** sau khi AI build lại `cv_quan_phan.html` từ template, các thay đổi user đã tự làm và commit (link PDF chứng chỉ, bỏ cột Hours, link bằng — commit `48cbeaa`) biến mất trong working copy; user phải yêu cầu lại.

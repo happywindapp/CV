@@ -20,7 +20,8 @@
 | Security | Auth flows, permission matrix, patterns bắt buộc | [security/](security/) |
 | Deployment | Deploy guide, CI/CD, env vars, runbooks | [deployment/](deployment/) |
 | Diagrams | Sequence / flow / infra (mermaid + ảnh export) | [diagrams/](diagrams/) |
-| Decisions | ADR — quyết định kiến trúc đã chốt + lý do | [decisions/](decisions/) |
+| Decisions | ADR — quyết định kiến trúc đã chốt + lý do; `0001–0005`: cấu trúc AI workspace (hub, `AGENTS.md`, skills, memory, guardrail cứng) | [decisions/](decisions/) |
+| Agents | Quy ước cho AI agent: [tương thích AI tools](agents/tool-compatibility.md) (discovery + smoke test), [context cho repo service](agents/service-context.md), [issue tracker](agents/issue-tracker.md), [nhãn triage](agents/triage-labels.md), [domain docs](agents/domain.md) | [agents/](agents/) |
 
 ## Quy ước
 
