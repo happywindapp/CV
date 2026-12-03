@@ -40,6 +40,7 @@ person = sys.argv[1].strip("/\\")
 src = ROOT / person
 html = (src / "cv-template.html").read_text(encoding="utf-8")
 html = html.replace("{{FONT_CSS}}", font_css())
+html = html.replace("{{GOATCOUNTER}}", (ROOT / "assets" / "goatcounter-view-counter.html").read_text(encoding="utf-8").rstrip())
 html = html.replace("{{PHOTO}}", "data:image/jpeg;base64," + b64(src / "photo.jpg"))
 html = html.replace("{{ICON_SPRITE}}", icon_sprite(html))
 html = re.sub(r"\{\{LOGO:([\w-]+)\}\}", lambda m: "data:image/png;base64," + b64(src / "logos" / f"{m[1]}.png"), html)

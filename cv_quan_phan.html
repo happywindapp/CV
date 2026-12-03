@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quan Phan (Wyndham) | Technical Architect</title>
+<!-- GoatCounter: chỉ gửi path (không query/hash); chạy local đếm thành /local/<tên file> để không lộ thư mục máy -->
+<script>
+{ const local = !location.protocol.startsWith("http") || ["localhost", "127.0.0.1"].includes(location.hostname);
+  const p = local ? "/local/" + location.pathname.split("/").pop() : location.pathname;
+  const gc = "https://quan111.goatcounter.com/count";
+  navigator.sendBeacon?.(gc + "?" + new URLSearchParams({ p, r: document.referrer.split("?")[0], t: document.title, s: screen.width }));
+  addEventListener("DOMContentLoaded", () => {
+    const el = document.querySelector(".gc-views");
+    // GoatCounter cache mỗi URL (kể cả 404) tới 4 giờ ⇒ đổi start mỗi 10 phút; mọi ngày trước khi ra mắt cho cùng tổng
+    const start = "2026-11-" + String(Math.floor(Date.now() / 6e5) % 28 + 1).padStart(2, "0");
+    if (el) fetch(gc + "er/" + encodeURIComponent(p) + ".json?start=" + start).then(r => r.status === 404 ? { count: "0" } : r.json())
+      .then(j => { el.textContent = "👁 " + j.count; el.hidden = false; }).catch(() => {});
+  });
+}
+</script>
 <meta name="description" content="Technical Architect with over 15 years designing and operating high-performance distributed systems, with cloud-native depth on AWS and GCP, blockchain and gaming.">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="Quan Phan (Wyndham) | Technical Architect">
@@ -121,6 +136,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .btn:hover { filter: brightness(1.08); }
 .btn:active { transform: translateY(1px); }
 
+.gc-views { color: var(--muted); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
 .lang { display: flex; padding: 2px; border: 1px solid var(--accent); border-radius: 8px; background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }
 .lang button { border: 0; border-radius: 6px; background: none; color: var(--accent); font: inherit; font-size: 0.8125rem; font-weight: 600; line-height: 1.5; padding: 0.125rem 0.5rem; cursor: pointer; }
 .lang button:hover { background: color-mix(in srgb, var(--accent) 22%, var(--bg)); }
@@ -448,6 +464,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       <a href="#skills" data-i18n="skills">Skills</a>
       <a href="#education" data-i18n="education">Education</a>
     </div>
+    <span class="gc-views" title="Views · Lượt xem (GoatCounter, ~10 min)" hidden></span>
     <div class="lang" role="group" aria-label="Language" data-i18n="lang-aria" data-i18n-attr="aria-label">
       <button type="button" lang="en" aria-pressed="true" data-lang="en">EN</button>
       <button type="button" lang="vi" aria-pressed="false" data-lang="vi">VI</button>
